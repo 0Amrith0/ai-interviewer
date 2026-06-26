@@ -1,0 +1,106 @@
+{
+  "domain": "Software Engineer Screening",
+  "language": "en",
+  "questions": [
+    {
+      "id": 1,
+      "question": "Tell me about yourself and your experience as a software engineer.",
+      "ideal_answer": "A strong answer covers: years of experience, key technologies worked with, types of projects (web apps, APIs, distributed systems), a highlight achievement, and why you're interested in this role. It should be concise (60-90 seconds) and structured: past background, current role, future goals.",
+      "category": "behavioral",
+      "follow_ups": [
+        "What was the most challenging project you worked on?",
+        "Why are you looking for a change now?"
+      ]
+    },
+    {
+      "id": 2,
+      "question": "Can you explain the difference between a stack and a queue? When would you use each?",
+      "ideal_answer": "A stack is a LIFO (Last In, First Out) data structure — the last element added is the first removed. Think of a stack of plates. Common uses: function call stack, undo operations, expression parsing, DFS traversal. A queue is a FIFO (First In, First Out) data structure — the first element added is the first removed. Think of a line at a store. Common uses: task scheduling, BFS traversal, message queues, printer spooling. The key distinction is the order of removal.",
+      "category": "data_structures",
+      "follow_ups": [
+        "Can you implement a queue using two stacks?",
+        "What is a priority queue and how does it differ?"
+      ]
+    },
+    {
+      "id": 3,
+      "question": "What is the difference between an array and a linked list? What are the time complexity trade-offs?",
+      "ideal_answer": "Arrays store elements in contiguous memory, allowing O(1) random access by index but O(n) insertion/deletion in the middle. Linked lists store elements in nodes with pointers, allowing O(1) insertion/deletion at a known position but O(n) access since you must traverse. Arrays are better when you need fast lookups and know the size upfront. Linked lists are better when you need frequent insertions/deletions and don't need random access. Arrays also have better cache locality.",
+      "category": "data_structures",
+      "follow_ups": [
+        "When would a linked list actually be preferred in practice?",
+        "What about dynamic arrays — how do they handle resizing?"
+      ]
+    },
+    {
+      "id": 4,
+      "question": "Explain what a REST API is and what makes an API RESTful.",
+      "ideal_answer": "REST (Representational State Transfer) is an architectural style for designing networked applications. A RESTful API uses HTTP methods (GET, POST, PUT, DELETE) to perform CRUD operations on resources identified by URLs. Key constraints: statelessness (each request contains all info needed), client-server separation, uniform interface (consistent URL patterns, standard HTTP methods and status codes), and resource-based (URLs represent nouns like /users/123, not actions). Good answers also mention JSON as the common format and the importance of proper status codes.",
+      "category": "web_fundamentals",
+      "follow_ups": [
+        "What is the difference between PUT and PATCH?",
+        "How would you handle authentication in a REST API?"
+      ]
+    },
+    {
+      "id": 5,
+      "question": "What is the difference between SQL and NoSQL databases? When would you choose one over the other?",
+      "ideal_answer": "SQL databases (PostgreSQL, MySQL) are relational — data is stored in structured tables with predefined schemas, support ACID transactions, and use SQL for querying. Best for structured data with complex relationships, financial systems, and when data integrity is critical. NoSQL databases (MongoDB, Redis, Cassandra) are non-relational — flexible schemas, horizontal scaling, and various data models (document, key-value, columnar, graph). Best for rapidly changing schemas, large-scale unstructured data, high write throughput, and when horizontal scaling is needed. The choice depends on data structure, consistency requirements, scale, and query patterns.",
+      "category": "databases",
+      "follow_ups": [
+        "What are ACID properties?",
+        "Can you give a real example where you'd pick MongoDB over PostgreSQL?"
+      ]
+    },
+    {
+      "id": 6,
+      "question": "Explain what happens when you type a URL into a browser and press Enter.",
+      "ideal_answer": "1) Browser parses the URL and checks its cache. 2) DNS resolution: browser asks DNS server to resolve the domain to an IP address (checks local cache, then recursive DNS lookup). 3) TCP connection: browser initiates a TCP handshake (SYN, SYN-ACK, ACK) with the server. For HTTPS, a TLS handshake follows. 4) HTTP request: browser sends an HTTP GET request. 5) Server processes the request and returns an HTTP response with HTML. 6) Browser parses the HTML, builds the DOM tree, fetches CSS/JS/images, constructs the render tree, and paints the page. A strong answer touches on DNS, TCP, HTTP, and rendering.",
+      "category": "networking",
+      "follow_ups": [
+        "What role does CDN play in this process?",
+        "What is the difference between HTTP and HTTPS?"
+      ]
+    },
+    {
+      "id": 7,
+      "question": "What is time complexity and how do you analyze it? Explain Big O notation with examples.",
+      "ideal_answer": "Time complexity measures how the running time of an algorithm grows as the input size grows. Big O notation describes the upper bound (worst case). Common complexities: O(1) constant — hash table lookup; O(log n) logarithmic — binary search; O(n) linear — iterating an array; O(n log n) — merge sort, quicksort average; O(n²) quadratic — nested loops, bubble sort; O(2^n) exponential — recursive fibonacci without memoization. When analyzing, count the dominant operations, drop constants and lower-order terms. For example, O(3n + 5) simplifies to O(n).",
+      "category": "algorithms",
+      "follow_ups": [
+        "What is the difference between best case, average case, and worst case?",
+        "What is space complexity and why does it matter?"
+      ]
+    },
+    {
+      "id": 8,
+      "question": "Describe a time you had a disagreement with a teammate. How did you handle it?",
+      "ideal_answer": "A strong answer uses the STAR method: Situation (set the context), Task (what was at stake), Action (what you specifically did — listened to their perspective, proposed a compromise or data-driven solution, escalated appropriately if needed), Result (positive outcome — better solution, maintained relationship). Key traits to show: empathy, communication, willingness to compromise, focus on the problem not the person, and professionalism. Avoid badmouthing the teammate.",
+      "category": "behavioral",
+      "follow_ups": [
+        "What would you do differently if you faced the same situation again?",
+        "How do you generally handle conflicting technical opinions?"
+      ]
+    },
+    {
+      "id": 9,
+      "question": "What is version control and why is Git important? Explain branching and merging.",
+      "ideal_answer": "Version control tracks changes to code over time, allowing collaboration, rollback, and history. Git is a distributed VCS — every developer has the full repo history locally. Branching creates an independent line of development (e.g., feature branch) without affecting the main codebase. Merging combines changes from one branch into another. Common workflow: create a feature branch from main, make changes, open a pull request for review, merge back to main. Key concepts: commits (snapshots), branches (pointers to commits), merge conflicts (when two branches edit the same lines). Git enables parallel development and safe experimentation.",
+      "category": "tools",
+      "follow_ups": [
+        "What is the difference between merge and rebase?",
+        "How do you resolve a merge conflict?"
+      ]
+    },
+    {
+      "id": 10,
+      "question": "How would you design a URL shortener like bit.ly at a high level?",
+      "ideal_answer": "Core components: 1) API layer — POST /shorten takes a long URL, returns a short code; GET /:code redirects to the original URL. 2) Short code generation — use base62 encoding of an auto-increment ID or a hash function (MD5/SHA256 truncated to 6-7 chars). Handle collisions. 3) Database — store mapping of short_code -> original_url with created_at, expiry, click_count. 4) Redirect flow — lookup short code, return 301/302 redirect. 5) Scaling considerations — caching popular URLs in Redis, database sharding by code prefix, rate limiting. A strong answer covers the API, storage, encoding strategy, and at least mentions caching and scale.",
+      "category": "system_design",
+      "follow_ups": [
+        "How would you handle analytics — tracking how many times a link is clicked?",
+        "How would you prevent abuse of the service?"
+      ]
+    }
+  ]
+}

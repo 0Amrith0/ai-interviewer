@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Interview Agent</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    /* Setup Screen */
+    .setup-panel {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .setup-panel label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .setup-panel select {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:disabled { background: #334155; cursor: not-allowed; }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-danger:hover { background: #dc2626; }
+
+    /* Interview Screen */
+    .interview-panel {
+      display: none;
+    }
+
+    .interview-panel.active {
+      display: block;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .status-bar .progress {
+      color: #60a5fa;
+      font-weight: 600;
+    }
+
+    .status-bar .lang-badge {
+      background: #334155;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    .chat-area {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 1.5rem;
+      min-height: 300px;
+      max-height: 450px;
+      overflow-y: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    .message {
+      margin-bottom: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      max-width: 85%;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .message.agent {
+      background: #334155;
+      margin-right: auto;
+    }
+
+    .message.user {
+      background: #1e40af;
+      margin-left: auto;
+    }
+
+    .message .label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+      opacity: 0.7;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mic-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid #3b82f6;
+      background: #1e293b;
+      color: #3b82f6;
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mic-btn:hover { background: #334155; }
+
+    .mic-btn.recording {
+      border-color: #ef4444;
+      color: #ef4444;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+      50% { box-shadow: 0 0 0 15px rgba(239,68,68,0); }
+    }
+
+    .mic-btn:disabled {
+      border-color: #334155;
+      color: #334155;
+      cursor: not-allowed;
+      animation: none;
+    }
+
+    .status-text {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .end-btn-wrap {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+
+    /* Feedback Screen */
+    .feedback-panel {
+      display: none;
+    }
+
+    .feedback-panel.active {
+      display: block;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    .feedback-section {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .feedback-section h3 {
+      color: #60a5fa;
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+    }
+
+    .feedback-section ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .feedback-section li {
+      padding: 0.4rem 0;
+      padding-left: 1.2rem;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .feedback-section li::before {
+      position: absolute;
+      left: 0;
+    }
+
+    .strengths li::before { content: "✓"; color: #22c55e; }
+    .improvements li::before { content: "→"; color: #f59e0b; }
+    .tips li::before { content: "•"; color: #60a5fa; }
+
+    .per-question-item {
+      border-bottom: 1px solid #334155;
+      padding: 0.75rem 0;
+    }
+
+    .per-question-item:last-child { border-bottom: none; }
+
+    .per-question-item .q-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+    }
+
+    .per-question-item .q-score {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #94a3b8;
+    }
+
+    .loading .spinner {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      border: 3px solid #334155;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Voice Interview Agent</h1>
+    <p class="subtitle">AI-powered mock interview practice with voice</p>
+
+    <!-- Setup -->
+    <div id="setup" class="setup-panel">
+      <label for="language">Interview Language</label>
+      <select id="language">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="de">German (Deutsch)</option>
+      </select>
+
+      <label>Domain</label>
+      <p style="color:#94a3b8; margin-bottom:1.5rem; font-size:0.9rem;">Software Engineer Screening (10 questions)</p>
+
+      <button class="btn btn-primary" id="startBtn" onclick="startInterview()">
+        Start Interview
+      </button>
+    </div>
+
+    <!-- Interview -->
+    <div id="interview" class="interview-panel">
+      <div class="status-bar">
+        <span class="progress" id="progressText">Question 1 / 10</span>
+        <span class="lang-badge" id="langBadge">EN</span>
+      </div>
+
+      <div class="chat-area" id="chatArea"></div>
+
+      <div class="controls">
+        <button class="mic-btn" id="micBtn" onclick="toggleRecording()" disabled>
+          🎤
+        </button>
+      </div>
+      <p class="status-text" id="statusText">Waiting for interviewer...</p>
+
+      <div class="end-btn-wrap" style="display:flex; gap:1rem; justify-content:center;">
+        <button class="btn" id="skipBtn" onclick="skipQuestion()" style="background:#6366f1; color:white;" disabled>
+          Skip → Next Question
+        </button>
+        <button class="btn btn-danger" onclick="endInterview()">End Interview</button>
+      </div>
+    </div>
+
+    <!-- Feedback -->
+    <div id="feedback" class="feedback-panel">
+      <div id="feedbackContent"></div>
+      <div style="text-align:center; margin-top:1.5rem;">
+        <button class="btn btn-primary" onclick="location.reload()" style="width:auto;">
+          Start New Interview
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let sessionId = null;
+    let language = "en";
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let isProcessing = false;
+    let isSpeaking = false;
+
+    async function startInterview() {
+      language = document.getElementById("language").value;
+      document.getElementById("startBtn").disabled = true;
+      document.getElementById("startBtn").textContent = "Starting...";
+
+      try {
+        const res = await fetch("/api/session/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language }),
+        });
+        const data = await res.json();
+        sessionId = data.sessionId;
+
+        document.getElementById("setup").style.display = "none";
+        document.getElementById("interview").classList.add("active");
+        document.getElementById("langBadge").textContent = language.toUpperCase();
+
+        await askFirstQuestion();
+      } catch (err) {
+        alert("Failed to start: " + err.message);
+        document.getElementById("startBtn").disabled = false;
+        document.getElementById("startBtn").textContent = "Start Interview";
+      }
+    }
+
+    async function askFirstQuestion() {
+      setStatus("Interviewer is preparing...");
+
+      const res = await fetch("/api/interview/start-question", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+      const data = await res.json();
+
+      addMessage("agent", data.text);
+      updateProgress(data.questionNumber, data.totalQuestions);
+      await speakText(data.text);
+
+      enableMic();
+    }
+
+    async function askNextQuestion() {
+      setStatus("Interviewer is moving to the next question...");
+
+      const res = await fetch("/api/interview/start-question", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+      const data = await res.json();
+
+      if (data.done) {
+        await endInterview();
+        return;
+      }
+
+      addMessage("agent", data.text);
+      updateProgress(data.questionNumber, data.totalQuestions);
+      await speakText(data.text);
+    }
+
+    function enableMic() {
+      document.getElementById("micBtn").disabled = false;
+      document.getElementById("skipBtn").disabled = false;
+      setStatus("Click the mic and speak your answer");
+    }
+
+    function disableMic() {
+      document.getElementById("micBtn").disabled = true;
+      document.getElementById("skipBtn").disabled = true;
+    }
+
+    async function skipQuestion() {
+      if (isProcessing || isSpeaking) return;
+      isProcessing = true;
+      disableMic();
+
+      try {
+        const res = await fetch("/api/interview/skip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId }),
+        });
+        const data = await res.json();
+
+        if (data.done) {
+          await endInterview();
+          return;
+        }
+
+        addMessage("agent", data.text);
+        updateProgress(data.questionsAsked, data.totalQuestions);
+        await speakText(data.text);
+
+        isProcessing = false;
+        enableMic();
+      } catch (err) {
+        setStatus("Error: " + err.message);
+        isProcessing = false;
+        enableMic();
+      }
+
+    }
+
+    async function toggleRecording() {
+      if (isProcessing || isSpeaking) return;
+
+      if (isRecording) {
+        stopRecording();
+      } else {
+        await startRecording();
+      }
+    }
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          await processAudio(blob);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        document.getElementById("micBtn").classList.add("recording");
+        setStatus("Listening... Click mic to stop");
+      } catch (err) {
+        alert("Microphone access denied. Please allow mic access.");
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        isRecording = false;
+        document.getElementById("micBtn").classList.remove("recording");
+      }
+    }
+
+    async function processAudio(blob) {
+      isProcessing = true;
+      disableMic();
+      setStatus("Transcribing your answer...");
+
+      try {
+        const formData = new FormData();
+        formData.append("audio", blob, "recording.webm");
+        formData.append("language", language);
+
+        const transcribeRes = await fetch("/api/transcribe", {
+          method: "POST",
+          body: formData,
+        });
+        const { text } = await transcribeRes.json();
+
+        if (!text || text.trim().length === 0) {
+          setStatus("Couldn't hear you. Try again.");
+          isProcessing = false;
+          enableMic();
+          return;
+        }
+
+        addMessage("user", text);
+        setStatus("Interviewer is thinking...");
+
+        const respondRes = await fetch("/api/interview/respond", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId, userText: text }),
+        });
+        const data = await respondRes.json();
+
+        addMessage("agent", data.text);
+        updateProgress(data.questionsAsked, data.totalQuestions);
+        await speakText(data.text);
+
+        if (data.done) {
+          await endInterview();
+          return;
+        }
+
+        if (data.moveToNext) {
+          await askNextQuestion();
+          isProcessing = false;
+          enableMic();
+          return;
+        }
+
+        isProcessing = false;
+        enableMic();
+      } catch (err) {
+        setStatus("Error: " + err.message);
+        isProcessing = false;
+        enableMic();
+      }
+    }
+
+    async function speakText(text) {
+      isSpeaking = true;
+      disableMic();
+      setStatus("Interviewer is speaking...");
+
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, language }),
+        });
+
+        if (!res.ok) {
+          console.error("TTS response not ok:", res.status);
+          isSpeaking = false;
+          return;
+        }
+
+        const audioBlob = await res.blob();
+        if (audioBlob.size < 100) {
+          console.error("TTS returned empty audio");
+          isSpeaking = false;
+          return;
+        }
+
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+
+        await new Promise((resolve) => {
+          const timeout = setTimeout(resolve, 30000);
+          audio.onended = () => { clearTimeout(timeout); resolve(); };
+          audio.onerror = () => { clearTimeout(timeout); resolve(); };
+          audio.play().catch(() => { clearTimeout(timeout); resolve(); });
+        });
+
+        URL.revokeObjectURL(audioUrl);
+      } catch (err) {
+        console.error("TTS error:", err);
+      }
+
+      isSpeaking = false;
+    }
+
+    async function endInterview() {
+      disableMic();
+      document.getElementById("interview").classList.remove("active");
+      document.getElementById("feedback").classList.add("active");
+
+      document.getElementById("feedbackContent").innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Generating your interview feedback...</p>
+        </div>`;
+
+      try {
+        const res = await fetch("/api/interview/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId }),
+        });
+        const fb = await res.json();
+
+        renderFeedback(fb);
+      } catch (err) {
+        document.getElementById("feedbackContent").innerHTML =
+          `<p>Failed to generate feedback: ${err.message}</p>`;
+      }
+    }
+
+    function renderFeedback(fb) {
+      const scoreColor =
+        fb.overall_score >= 7 ? "#22c55e" : fb.overall_score >= 5 ? "#f59e0b" : "#ef4444";
+
+      let perQHTML = "";
+      if (fb.per_question && fb.per_question.length > 0) {
+        perQHTML = fb.per_question
+          .map(
+            (q) => `
+          <div class="per-question-item">
+            <div class="q-header">
+              <span>${q.question}</span>
+              <span class="q-score">${q.score}/10</span>
+            </div>
+            <p style="color:#94a3b8; font-size:0.85rem;">${q.feedback}</p>
+          </div>`
+          )
+          .join("");
+      }
+
+      document.getElementById("feedbackContent").innerHTML = `
+        <div class="score-circle" style="border-color:${scoreColor}; color:${scoreColor}">
+          ${fb.overall_score}/10
+        </div>
+        <p style="text-align:center; margin-bottom:1.5rem; color:#94a3b8;">
+          ${fb.summary || ""}<br/>
+          <small>${fb.questionsAnswered || "?"} questions · ${Math.round((fb.duration || 0) / 60)} min</small>
+        </p>
+
+        <div class="feedback-section strengths">
+          <h3>Strengths</h3>
+          <ul>${(fb.strengths || []).map((s) => `<li>${s}</li>`).join("")}</ul>
+        </div>
+
+        <div class="feedback-section improvements">
+          <h3>Areas to Improve</h3>
+          <ul>${(fb.improvements || []).map((s) => `<li>${s}</li>`).join("")}</ul>
+        </div>
+
+        ${perQHTML ? `<div class="feedback-section"><h3>Per-Question Breakdown</h3>${perQHTML}</div>` : ""}
+
+        <div class="feedback-section tips">
+          <h3>Tips</h3>
+          <ul>${(fb.tips || []).map((s) => `<li>${s}</li>`).join("")}</ul>
+        </div>
+      `;
+    }
+
+    function addMessage(role, text) {
+      const chatArea = document.getElementById("chatArea");
+      const div = document.createElement("div");
+      div.className = `message ${role}`;
+      div.innerHTML = `<div class="label">${role === "agent" ? "Interviewer" : "You"}</div>${text}`;
+      chatArea.appendChild(div);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function updateProgress(current, total) {
+      document.getElementById("progressText").textContent =
+        `Question ${current} / ${total}`;
+    }
+
+    function setStatus(text) {
+      document.getElementById("statusText").textContent = text;
+    }
+  </script>
+</body>
+</html>
